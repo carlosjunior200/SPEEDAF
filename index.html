@@ -57,7 +57,9 @@ body.sw .btn,body.sw #phone,body.sw #mini,body.sw #hl,body.sw #top,body.sw #mone
 #mpList{position:fixed;top:calc(env(safe-area-inset-top,0px) + 52px);left:50%;transform:translateX(-50%);z-index:3;display:none;background:#000c;border:1px solid #ff7a00;border-radius:8px;padding:5px 10px;font-size:11px;line-height:1.5;max-width:60vw;max-height:40vh;overflow:auto;pointer-events:none}
 #mpBox{margin-top:10px;font-size:12px;width:min(88%,300px)}
 #mpBox,#mpBox *{touch-action:manipulation}
-#mpName{width:100%;padding:9px 12px;font-size:16px;font-weight:700;text-align:center;border-radius:20px;border:2px solid #ff7a00;background:#fff;color:#000;outline:0;-webkit-user-select:text;user-select:text}
+#mpBox button{margin-top:6px!important;padding:6px 16px!important;font-size:13px!important}
+#mpBox .mpf{margin-top:6px;font-size:13px!important;padding:7px 10px!important;font-weight:600!important}
+#mpName,.mpf{width:100%;padding:9px 12px;font-size:16px;font-weight:700;text-align:center;border-radius:20px;border:2px solid #ff7a00;background:#fff;color:#000;outline:0;-webkit-user-select:text;user-select:text}
 #mpBox label{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:7px;font-weight:700}
 #mpBox input[type=checkbox]{width:18px;height:18px;accent-color:#ff7a00}
 body.sw #mpOn,body.sw #mpList{display:none!important}
@@ -65,7 +67,7 @@ body.sw #mpOn,body.sw #mpList{display:none!important}
 <div id="rot"><i>📱</i><div style="margin-top:12px">Roda o telemóvel para a horizontal</div><div style="font-size:12px;font-weight:400;margin-top:6px">O jogo foi feito para ser jogado em modo paisagem.</div></div>
 <div id="start"><img id="logo" alt="Speedaf Express" style="width:min(86vw,420px);background:#fff;border-radius:14px;padding:6px"><div style="font-size:15px;margin-top:8px;font-weight:700">Luanda · Open World</div>
 <p style="font-size:12px;max-width:340px">Joystick à esquerda · arrasta à direita para rodar a câmara. Vai à bancada laranja do Hub, faz a triagem, conduz até às balizas, entrega a pé e volta ao Hub para receber.<br>Teclado: WASD · Shift correr · Espaço saltar · C agachar (modo tático) · Q rolar · E interagir · F entrar/sair · H buzina/ligar · Esc fechar</p>
-<div style="margin-top:8px;font-size:12px">Qualidade gráfica</div><div id="qs"><span class="q" data-q="0">Normal</span><span class="q on" data-q="1">Alta</span><span class="q" data-q="2">Ultra</span><span class="q" data-q="3">4K</span><span class="q" data-q="4">8K</span></div><div id="qi" style="font-size:11px;opacity:.85;min-height:14px">8K exige GPU potente (pode ser lento em telemóveis)</div><div id="mpBox"><div style="font-weight:800;margin-bottom:5px">🌐 Multijogador</div><input id="mpName" maxlength="14" placeholder="O teu nome (ex.: Carlos)" autocomplete="off" autocapitalize="words" spellcheck="false"><label><input type="checkbox" id="mpChk" checked> Jogar online</label><div id="mpStat" style="min-height:15px;opacity:.9;margin-top:4px"></div></div>
+<div style="margin-top:8px;font-size:12px">Qualidade gráfica</div><div id="qs"><span class="q" data-q="0">Normal</span><span class="q on" data-q="1">Alta</span><span class="q" data-q="2">Ultra</span><span class="q" data-q="3">4K</span><span class="q" data-q="4">8K</span></div><div id="qi" style="font-size:11px;opacity:.85;min-height:14px">8K exige GPU potente (pode ser lento em telemóveis)</div><div id="mpBox"><div style="font-weight:800;margin-bottom:5px">🌐 Multijogador</div><input id="mpName" maxlength="14" placeholder="O teu nome (ex.: Carlos)" autocomplete="off" autocapitalize="words" spellcheck="false"><label><input type="checkbox" id="mpChk" checked> Jogar online</label><details style="margin-top:7px"><summary style="cursor:pointer;font-weight:700">⚙ Ligar ao Supabase (online)</summary><input id="mpUrl" class="mpf" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false"><input id="mpKey" class="mpf" placeholder="chave anon public" autocomplete="off" spellcheck="false"><div style="display:flex;gap:6px;justify-content:center"><button id="mpSave" type="button">Guardar</button><button id="mpClr" type="button">Limpar</button></div></details><div id="mpStat" style="min-height:15px;opacity:.9;margin-top:5px"></div></div>
 <button id="go">INICIAR TURNO</button></div>
 <img id="hl" alt="" style="position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 6px);width:96px;background:#fff;border-radius:6px;padding:2px;pointer-events:none"><div id="top" class="h"></div><div id="money" class="h">0 Kz</div><div id="toast" class="h"></div><div id="mpOn"></div><div id="mpList"></div>
 <div id="phone"></div><canvas id="mini" width="120" height="120"></canvas><div id="zone" class="h"></div>
@@ -1732,13 +1734,14 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
    (tráfego, polícia, grua, empilhadora, avião, entregas, dinheiro, XP)
    continua a correr localmente, exatamente como antes.
    ===================================================================== */
-const NET={on:0,dead:0,want:0,state:'idle',sb:null,ch:null,id:'',name:'',room:'',
+const NET={bc:null,on:0,dead:0,want:0,state:'idle',sb:null,ch:null,id:'',name:'',room:'',
  remotes:new Map(),pool:[],vpool:[[],[],[]],online:1,names:[],acc:0,lastSend:0,force:1,
  prev:null,errs:0,retry:0,tmo:0,rt:0,tHud:0,tSub:0,list:0};
 
 /* ---------- utilitários ---------- */
-const netCfgOK=()=>{const u=String(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'').trim(),k=String(typeof SUPABASE_ANON_KEY!=='undefined'?SUPABASE_ANON_KEY:'').trim();
- return /^https?:\/\/.+/i.test(u)&&k.length>20&&!/SEU|YOUR|COLE|XXXX/i.test(u+k)};
+function netCfg(){let u=String(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'').trim(),k=String(typeof SUPABASE_ANON_KEY!=='undefined'?SUPABASE_ANON_KEY:'').trim();
+ if(!u||!k){try{u=localStorage.getItem('spx_sb_url')||u;k=localStorage.getItem('spx_sb_key')||k}catch(e){}}return{u:u.trim(),k:k.trim()}}
+const netCfgOK=()=>{const c=netCfg();return /^https?:\/\/.+/i.test(c.u)&&c.k.length>20&&!/SEU|YOUR|COLE|XXXX/i.test(c.u+c.k)};
 const netUid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-6);
 const netClean=s=>String(s==null?'':s).replace(/[\u0000-\u001f<>&"'`\\]/g,'').trim().slice(0,14);
 function netRoom(){let r=typeof ROOM_NAME!=='undefined'?ROOM_NAME:'luanda-room-1';
@@ -1749,7 +1752,8 @@ function netRoom(){let r=typeof ROOM_NAME!=='undefined'?ROOM_NAME:'luanda-room-1
 function netSetState(s,why){NET.state=s;netStartUI(why);netHud()}
 function netStartUI(why){const e=$('mpStat');if(!e)return;
  const cfg=netCfgOK();
- e.textContent=!cfg?'⚪ Offline (Supabase por configurar) – o jogo funciona normalmente'
+ e.textContent=!cfg&&NET.state!='local'?($('mpChk')&&$('mpChk').checked?'🟠 Sem Supabase: modo local (várias abas). Usa ⚙ para ligar online.':'⚪ Offline – o jogo funciona normalmente')
+  :NET.state=='local'?'🟠 Modo local · abre outra aba deste jogo para testar'
   :NET.state=='online'?'🟢 Online · sala '+NET.room
   :NET.state=='connecting'?'🟡 A ligar à sala '+NET.room+'…'
   :NET.state=='reconnecting'?'🟡 A reconectar…'
@@ -1757,10 +1761,11 @@ function netStartUI(why){const e=$('mpStat');if(!e)return;
   :'Entrar na sala '+netRoom()+' ao iniciar'}
 function netHud(){const e=$('mpOn');if(!e)return;
  e.style.display=started?'block':'none';
- const t=NET.state=='online'?'🟢 '+NET.online+' online':NET.state=='connecting'||NET.state=='reconnecting'?'🟡 a ligar…':'⚪ offline';
+ const loc=NET.state=='local';if(loc){NET.online=NET.remotes.size+1;NET.names=['(tu) '+NET.name].concat([...NET.remotes.values()].map(r=>r.name)).sort()}
+ const t=loc?'🟠 '+NET.online+' local':NET.state=='online'?'🟢 '+NET.online+' online':NET.state=='connecting'||NET.state=='reconnecting'?'🟡 a ligar…':'⚪ offline';
  if(e.textContent!==t)e.textContent=t;
  const L=$('mpList');if(!L)return;
- if(NET.list&&NET.state=='online'){L.style.display='block';const sig=NET.names.join('|');if(L.dataset.s!==sig){L.dataset.s=sig;L.textContent='';
+ if(NET.list&&(NET.state=='online'||loc)){L.style.display='block';const sig=NET.names.join('|');if(L.dataset.s!==sig){L.dataset.s=sig;L.textContent='';
   NET.names.forEach(n=>{const d=document.createElement('div');d.textContent='• '+n;L.appendChild(d)})}}
  else L.style.display='none'}
 
@@ -1770,15 +1775,21 @@ function netOnStart(){
   let nm=netClean($('mpName').value);if(!nm)nm='Estafeta'+(100+Math.random()*900|0);
   NET.name=nm;try{localStorage.setItem('spx_name',nm)}catch(e){}
   NET.room=netRoom();
-  if(!$('mpChk').checked||!netCfgOK()){NET.on=0;NET.want=0;netSetState('offline');return}
+  if(!$('mpChk').checked){NET.on=0;NET.want=0;netSetState('offline');return}
+  if(!netCfgOK()){NET.on=1;NET.want=0;netLocal();netHud();toast('🟠 Modo local: abre outra aba deste jogo para testar');return}
   NET.on=1;NET.want=1;netConnect();netHud();
  }catch(e){NET.on=0;netSetState('offline')}}
 
+function netLocal(){
+ try{if(!window.BroadcastChannel)throw 0;NET.id=NET.id||netUid();const bc=new BroadcastChannel('spx:'+NET.room);NET.bc=bc;
+  bc.onmessage=e=>{const m=e.data;if(!m)return;if(m.e==='p')netRecv(m.p);else if(m.e==='bye')netDrop(m.id)};
+  NET.tSub=performance.now();NET.force=1;netSetState('local')}
+ catch(e){NET.on=0;netSetState('offline')}}
 function netConnect(){
  if(NET.ch||NET.dead)return;
  if(!(window.supabase&&window.supabase.createClient)){NET.on=0;NET.want=0;netSetState('offline','SDK não carregou');toast('⚪ Multijogador indisponível – a jogar offline');return}
  try{
-  NET.sb=NET.sb||window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{realtime:{params:{eventsPerSecond:Math.max(20,SEND_HZ+8)}}});
+  NET.sb=NET.sb||window.supabase.createClient(netCfg().u,netCfg().k,{realtime:{params:{eventsPerSecond:Math.max(20,SEND_HZ+8)}}});
   NET.id=NET.id||netUid();
   const ch=NET.sb.channel('spx:'+NET.room,{config:{broadcast:{self:false,ack:false},presence:{key:NET.id}}});
   ch.on('broadcast',{event:'p'},m=>netRecv(m&&m.payload))
@@ -1808,7 +1819,7 @@ function netFail(why){
  netSetState('offline',why);
  if(NET.want&&!NET.dead&&netCfgOK()){clearTimeout(NET.rt);NET.rt=setTimeout(netConnect,Math.min(60000,15000*(++NET.retry)))}}
 
-function netBye(){try{if(NET.ch&&NET.state==='online'){NET.ch.send({type:'broadcast',event:'bye',payload:{id:NET.id}});NET.ch.untrack()}}catch(e){}}
+function netBye(){try{if(NET.bc)NET.bc.postMessage({e:'bye',id:NET.id})}catch(e){}try{if(NET.ch&&NET.state==='online'){NET.ch.send({type:'broadcast',event:'bye',payload:{id:NET.id}});NET.ch.untrack()}}catch(e){}}
 addEventListener('pagehide',netBye);
 
 function netPresence(){
@@ -1828,7 +1839,7 @@ function netSend(dt,now){
  if(!NET.force&&pv&&now-NET.lastSend<1000&&pv.dr===dr&&pv.t===veh.t&&pv.f===f&&Math.abs(pv.x-x)<.02&&Math.abs(pv.z-z)<.02&&Math.abs(pv.y-y)<.02&&Math.abs(pv.r-r)<.01)return;
  NET.prev={x,y,z,r,f,dr,t:veh.t};NET.lastSend=now;NET.force=0;
  const payload={id:NET.id,name:NET.name,x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2),rotY:+r.toFixed(3),inVehicle:dr,vehType:veh.t,f};
- try{const p=NET.ch.send({type:'broadcast',event:'p',payload});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+ try{if(NET.state==='local'){NET.bc.postMessage({e:'p',p:payload})}else{const p=NET.ch.send({type:'broadcast',event:'p',payload});if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
 
 /* ---------- receção ---------- */
 function netRecv(p){
@@ -1870,7 +1881,7 @@ function netRemotes(dt,now){
  for(const [id,R] of NET.remotes){
   if(!R.seen)continue;
   const age=(now-R.seen)/1000;
-  if(age>25){netDrop(id);continue}
+  if(age>25||(NET.state==='local'&&age>4)){netDrop(id);continue}
   const ox=R.x,oz=R.z,orr=R.rot;
   const k=age<.25?Math.min(age,.12):0,px=R.tx+R.tvx*k,pz=R.tz+R.tvz*k;
   if(!R.init||Math.hypot(px-R.x,pz-R.z)>25){R.x=px;R.y=R.ty;R.z=pz;R.rot=R.tr;R.init=1}
@@ -1923,7 +1934,7 @@ function netTick(dt){
  if(!NET.on||NET.dead)return;
  try{
   const now=performance.now();
-  if(started&&NET.state==='online'&&NET.ch)netSend(dt,now);
+  if(started&&((NET.state==='online'&&NET.ch)||(NET.state==='local'&&NET.bc)))netSend(dt,now);
   if(NET.remotes.size){netRemotes(dt,now);if(started)netCollide()}
   if((NET.tHud-=dt)<=0){NET.tHud=.5;netHud()}
  }catch(e){console.error(e);if(++NET.errs>8){NET.dead=1;NET.on=0;try{netFail('erro interno')}catch(_){}}}}
@@ -1936,13 +1947,18 @@ function netMini(c,px,pz,s){
 
 /* ---------- interface: nome + ligação ---------- */
 (function netInit(){
- const inp=$('mpName'),chk=$('mpChk');
- try{const sv=localStorage.getItem('spx_name');if(sv)inp.value=netClean(sv)}catch(e){}
+ const inp=$('mpName'),chk=$('mpChk'),U=$('mpUrl'),K=$('mpKey');
+ try{const sv=localStorage.getItem('spx_name');if(sv)inp.value=netClean(sv);
+  const c=netCfg();if(c.u&&!U.value)U.value=c.u;if(c.k&&!K.value)K.value=c.k}catch(e){}
  NET.room=netRoom();
- if(!netCfgOK()){chk.checked=false;chk.disabled=true}
  chk.addEventListener('change',()=>{NET.want=chk.checked;netStartUI()});
- inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();inp.blur();$('go').click()}});
- inp.addEventListener('keyup',e=>e.stopPropagation());
+ [inp,U,K].forEach(x=>{x.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&x===inp){e.preventDefault();inp.blur();$('go').click()}});x.addEventListener('keyup',e=>e.stopPropagation())});
+ $('mpSave').addEventListener('click',()=>{
+  const u=U.value.trim().replace(/\/+$/,''),k=K.value.trim();
+  if(!/^https?:\/\/.+/i.test(u)||k.length<=20){$('mpStat').textContent='❌ URL ou chave inválidos (copia de Supabase → Project Settings → API)';return}
+  try{localStorage.setItem('spx_sb_url',u);localStorage.setItem('spx_sb_key',k)}catch(e){}
+  chk.checked=true;netStartUI();$('mpStat').textContent='✔ Guardado. Carrega em INICIAR TURNO para entrar na sala '+NET.room});
+ $('mpClr').addEventListener('click',()=>{try{localStorage.removeItem('spx_sb_url');localStorage.removeItem('spx_sb_key')}catch(e){}U.value=K.value='';netStartUI()});
  $('mpOn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();NET.list^=1;$('mpList').dataset.s='';netHud()});
  $('go').addEventListener('click',netOnStart);
  netStartUI();
